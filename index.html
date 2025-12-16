@@ -11,27 +11,53 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
-    <div class="app-container">
-        <header>
-            <h1>Memory Game</h1>
-            <div class="stats-container">
-                <div class="stat-box">
-                    <span class="label">Moves</span>
-                    <span class="value" id="moves">0</span>
-                </div>
-                <div class="stat-box">
-                    <span class="label">Time</span>
-                    <span class="value" id="time">00:00</span>
-                </div>
+    <div id="leaderboard-view" class="view-container">
+        <div class="leaderboard-card">
+            <h1 class="title">Hall of Fame</h1>
+            <div class="table-container">
+                <table id="leaderboard-table">
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Player</th>
+                            <th>Moves</th>
+                            <th>Time</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Rows injected by JS -->
+                    </tbody>
+                </table>
             </div>
-            <button id="restart-btn" class="icon-btn" aria-label="Restart Game">
-                <i class="fas fa-rotate-right"></i>
-            </button>
-        </header>
+            <button id="start-game-btn" class="primary-btn large pulsate">Start Game</button>
+        </div>
+    </div>
 
-        <main class="game-board" id="game-board">
-            <!-- Cards will be generated here by JavaScript -->
-        </main>
+    <div id="game-view" class="view-container hidden">
+        <div class="app-container">
+            <header>
+                <h1>Memory Game</h1>
+                <div class="stats-container">
+                    <div class="stat-box">
+                        <span class="label">Moves</span>
+                        <span class="value" id="moves">0</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="label">Time</span>
+                        <span class="value" id="time">00:00</span>
+                    </div>
+                </div>
+                <button id="restart-btn" class="icon-btn" aria-label="Restart Game">
+                    <i class="fas fa-rotate-right"></i>
+                </button>
+            </header>
+
+            <main class="game-board" id="game-board">
+                <!-- Cards will be generated here by JavaScript -->
+            </main>
+        
+            <button id="back-to-menu-btn" class="text-btn"><i class="fas fa-arrow-left"></i> Back to Menu</button>
+        </div>
     </div>
 
     <div class="modal-overlay" id="victory-modal">
@@ -48,7 +74,13 @@
                     <strong id="final-moves">0</strong>
                 </div>
             </div>
-            <button id="play-again-btn" class="primary-btn">Play Again</button>
+            
+            <div class="input-group">
+                <input type="text" id="player-name" placeholder="Enter your name" maxlength="15">
+                <button id="save-score-btn" class="primary-btn">Save Score</button>
+            </div>
+            
+            <button id="play-again-btn" class="secondary-btn">Play Again</button>
         </div>
     </div>
 

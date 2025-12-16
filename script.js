@@ -7,36 +7,32 @@ const finalTimeElement = document.getElementById('final-time');
 const finalMovesElement = document.getElementById('final-moves');
 const playAgainBtn = document.getElementById('play-again-btn');
 
-// Fantasy themed icons
+// Leaderboard Elements
+const leaderboardView = document.getElementById('leaderboard-view');
+const gameView = document.getElementById('game-view');
+const leaderboardTableBody = document.querySelector('#leaderboard-table tbody');
+const startGameBtn = document.getElementById('start-game-btn');
+const saveScoreBtn = document.getElementById('save-score-btn');
+const playerNameInput = document.getElementById('player-name');
+const backToMenuBtn = document.getElementById('back-to-menu-btn');
+
 // Game State
-let icons = [];
-
-
-let cards = []; // Array to store current game card objects
-let flippedCards = []; // Currently flipped cards (max 2)
+let icons = []; // Loaded from JSON
+let cards = [];
+let flippedCards = [];
 let matchedPairs = 0;
 let moves = 0;
 let timerInterval;
 let seconds = 0;
 let isGameActive = false;
-let isProcessing = false; // To prevent clicking while waiting for mismatch unflip
+let isProcessing = false;
 
-async function initGame() {
-    // Reset State
-    cards = [];
-    flippedCards = [];
-    matchedPairs = 0;
-    moves = 0;
-    seconds = 0;
-    isGameActive = false; // Wait for data
-    isProcessing = false;
+// Config Loaded State
+let isConfigLoaded = false;
 
-    // UI Reset
-    movesElement.textContent = '0';
-    timeElement.textContent = '00:00';
-    gameBoard.innerHTML = '';
-    victoryModal.classList.remove('visible');
+// --- Initialization ---
 
+async function loadConfig() {
     try {
         const response = await fetch('cards.json');
         const data = await response.json();
@@ -54,14 +50,123 @@ async function initGame() {
         }
 
         icons = data.cards || [];
+        isConfigLoaded = true;
 
     } catch (error) {
         console.error('Could not load card data:', error);
-        gameBoard.innerHTML = '<p style="color:white; text-align:center;">Error loading game data. Please run on a local server. Check console for details.</p>';
+        alert('Error loading game data. Please run on a local server.');
+    }
+}
+
+function initApp() {
+    loadConfig();
+    renderLeaderboard();
+}
+
+// --- Leaderboard Logic ---
+
+function getLeaderboard() {
+    const stored = localStorage.getItem('memoryGameLeaderboard');
+    return stored ? JSON.parse(stored) : [];
+}
+
+function saveLeaderboard(data) {
+    localStorage.setItem('memoryGameLeaderboard', JSON.stringify(data));
+}
+
+function renderLeaderboard() {
+    const data = getLeaderboard();
+    leaderboardTableBody.innerHTML = '';
+
+    if (data.length === 0) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = '<td colspan="4" style="text-align:center; opacity:0.6;">No scores yet. Be the first!</td>';
+        leaderboardTableBody.appendChild(tr);
         return;
     }
 
+    data.forEach((entry, index) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td>#${index + 1}</td>
+            <td>${entry.name}</td>
+            <td>${entry.moves}</td>
+            <td>${entry.time}</td>
+        `;
+        leaderboardTableBody.appendChild(tr);
+    });
+}
+
+function handleSaveScore() {
+    const name = playerNameInput.value.trim() || 'Anonymous';
+    const currentScore = {
+        name: name,
+        moves: moves,
+        time: timeElement.textContent,
+        seconds: seconds // For easier sorting if needed, though we sort by moves/time string
+    };
+
+    let leaderboard = getLeaderboard();
+    leaderboard.push(currentScore);
+
+    // Sort: Fewest Moves first, then Lowest Time
+    leaderboard.sort((a, b) => {
+        if (a.moves !== b.moves) return a.moves - b.moves;
+        return a.seconds - b.seconds;
+    });
+
+    // Keep top 10
+    if (leaderboard.length > 10) leaderboard = leaderboard.slice(0, 10);
+
+    saveLeaderboard(leaderboard);
+
+    // Close modal and go to leaderboard
+    victoryModal.classList.remove('visible');
+    renderLeaderboard();
+    switchView('leaderboard');
+}
+
+// --- View Switching ---
+
+function switchView(viewName) {
+    if (viewName === 'game') {
+        leaderboardView.classList.add('hidden');
+        gameView.classList.remove('hidden');
+        // Ensure config is loaded before starting
+        if (isConfigLoaded) {
+            initGame();
+        } else {
+            // Retry briefly or alert (simple retry here)
+            setTimeout(() => {
+                if (isConfigLoaded) initGame();
+                else alert("Still loading configuration...");
+            }, 500);
+        }
+    } else {
+        gameView.classList.add('hidden');
+        leaderboardView.classList.remove('hidden');
+        clearInterval(timerInterval);
+    }
+}
+
+// --- Game Logic ---
+
+function initGame() {
+    // Reset State
+    cards = [];
+    flippedCards = [];
+    matchedPairs = 0;
+    moves = 0;
+    seconds = 0;
     isGameActive = true;
+    isProcessing = false;
+
+    // UI Reset
+    movesElement.textContent = '0';
+    timeElement.textContent = '00:00';
+    gameBoard.innerHTML = '';
+    victoryModal.classList.remove('visible');
+    playerNameInput.value = ''; // Clear previous input
 
     // Stop any existing timer
     clearInterval(timerInterval);
@@ -82,7 +187,6 @@ async function initGame() {
 
         const frontFace = document.createElement('div');
         frontFace.classList.add('card-face', 'cover');
-        frontFace.innerHTML = ''; // Image handles the back
 
         const backFace = document.createElement('div');
         backFace.classList.add('card-face', 'content');
@@ -169,19 +273,24 @@ function endGame() {
     // Small delay for drama
     setTimeout(() => {
         victoryModal.classList.add('visible');
-        createConfetti(); // Optional polish
     }, 500);
 }
 
-// Controls
+// --- Event Listeners ---
+
 restartBtn.addEventListener('click', initGame);
-playAgainBtn.addEventListener('click', initGame);
+
+playAgainBtn.addEventListener('click', () => {
+    // "Play Again" inside modal now just restarts without saving
+    // Or we could make it go back to menu. Let's restart game.
+    initGame();
+});
+
+startGameBtn.addEventListener('click', () => switchView('game'));
+
+saveScoreBtn.addEventListener('click', handleSaveScore);
+
+backToMenuBtn.addEventListener('click', () => switchView('leaderboard'));
 
 // Start
-initGame();
-
-// Optional Confetti (Simple version)
-function createConfetti() {
-    // This function creates simple CSS-based confetti or could be extended
-    // For now, we will just rely on the modal.
-}
+initApp();
