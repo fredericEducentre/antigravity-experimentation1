@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Memory Game</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="app-container">
+        <header>
+            <h1>Memory Game</h1>
+            <div class="stats-container">
+                <div class="stat-box">
+                    <span class="label">Moves</span>
+                    <span class="value" id="moves">0</span>
+                </div>
+                <div class="stat-box">
+                    <span class="label">Time</span>
+                    <span class="value" id="time">00:00</span>
+                </div>
+            </div>
+            <button id="restart-btn" class="icon-btn" aria-label="Restart Game">
+                <i class="fas fa-rotate-right"></i>
+            </button>
+        </header>
+
+        <main class="game-board" id="game-board">
+            <!-- Cards will be generated here by JavaScript -->
+        </main>
+    </div>
+
+    <div class="modal-overlay" id="victory-modal">
+        <div class="modal-content">
+            <h2><i class="fas fa-trophy"></i> Victory!</h2>
+            <p>You matched all pairs.</p>
+            <div class="final-stats">
+                <div>
+                    <span>Time</span>
+                    <strong id="final-time">00:00</strong>
+                </div>
+                <div>
+                    <span>Moves</span>
+                    <strong id="final-moves">0</strong>
+                </div>
+            </div>
+            <button id="play-again-btn" class="primary-btn">Play Again</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

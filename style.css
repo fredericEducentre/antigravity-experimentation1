@@ -1,0 +1,276 @@
+:root {
+    --bg-gradient: linear-gradient(135deg, #1a1c2c 0%, #4a192c 100%);
+    --card-bg: #2d3047;
+    --card-back: linear-gradient(45deg, #ff6b6b, #feca57);
+    --text-color: #ffffff;
+    --accent: #ff6b6b;
+    --glass: rgba(255, 255, 255, 0.1);
+    --glass-border: rgba(255, 255, 255, 0.2);
+    --shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    --font-main: 'Outfit', sans-serif;
+    --card-back-image: url('card-back.png');
+    /* Default fallback */
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+}
+
+body {
+    min-height: 100vh;
+    background: var(--bg-gradient);
+    color: var(--text-color);
+    font-family: var(--font-main);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.app-container {
+    width: 100%;
+    max-width: 640px;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    align-items: center;
+}
+
+header {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--glass);
+    padding: 1rem 1.5rem;
+    border-radius: 16px;
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(8px);
+    box-shadow: var(--shadow);
+}
+
+h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.stats-container {
+    display: flex;
+    gap: 1.5rem;
+}
+
+.stat-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.stat-box .label {
+    font-size: 0.75rem;
+    opacity: 0.7;
+    text-transform: uppercase;
+}
+
+.stat-box .value {
+    font-weight: 700;
+    font-size: 1.2rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.icon-btn {
+    background: none;
+    border: none;
+    color: var(--text-color);
+    font-size: 1.25rem;
+    cursor: pointer;
+    transition: transform 0.2s, color 0.2s;
+}
+
+.icon-btn:hover {
+    transform: rotate(45deg);
+    color: var(--accent);
+}
+
+/* Game Board */
+.game-board {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    width: 100%;
+    aspect-ratio: 1;
+    /* Keep it square */
+    perspective: 1000px;
+}
+
+/* Card Styles */
+.card {
+    background-color: transparent;
+    cursor: pointer;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.6s cubic-bezier(0.4, 0.0, 0.2, 1);
+    border-radius: 12px;
+}
+
+.card.flipped {
+    transform: rotateY(180deg);
+    cursor: default;
+}
+
+.card.matched {
+    animation: bounce 0.5s ease-in-out;
+}
+
+.card-face {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    border-radius: 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 2.5rem;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.card-front {
+    background: var(--card-back);
+    transform: rotateY(0deg);
+    /* Start showing back aka 'front' in DOM but actually the cover */
+}
+
+/* Wait, logic check: 
+   Commonly 'front' is the concept facing the user (cover) and 'back' is the content.
+   Or 'front' is the content and 'back' is the cover.
+   
+   If I rotate 180deg to show content:
+   - Default: 0deg. Should show Cover.
+   - Flipped: 180deg. Should show Content.
+   
+   So:
+   Face at 0deg (front): Cover.
+   Face at 180deg (back): Content.
+*/
+
+.card-face.cover {
+    background: var(--card-back-image) no-repeat center center/cover;
+    transform: rotateY(0deg);
+    border: 1px solid var(--accent);
+}
+
+.card-face.content {
+    background: white;
+    color: #333;
+    transform: rotateY(180deg);
+}
+
+/* Modal */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.8);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+    z-index: 100;
+}
+
+.modal-overlay.visible {
+    opacity: 1;
+    pointer-events: all;
+}
+
+.modal-content {
+    background: var(--bg-gradient);
+    padding: 2.5rem;
+    border-radius: 20px;
+    text-align: center;
+    border: 1px solid var(--glass-border);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    transform: translateY(20px);
+    transition: transform 0.3s;
+}
+
+.modal-overlay.visible .modal-content {
+    transform: translateY(0);
+}
+
+.modal-content h2 {
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+    color: var(--accent);
+}
+
+.final-stats {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    margin: 1.5rem 0;
+}
+
+.final-stats div {
+    display: flex;
+    flex-direction: column;
+}
+
+.final-stats span {
+    font-size: 0.85rem;
+    opacity: 0.8;
+}
+
+.final-stats strong {
+    font-size: 1.5rem;
+}
+
+.primary-btn {
+    padding: 0.8rem 2rem;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: filter 0.2s, transform 0.1s;
+}
+
+.primary-btn:hover {
+    filter: brightness(1.1);
+}
+
+.primary-btn:active {
+    transform: scale(0.98);
+}
+
+@keyframes bounce {
+
+    0%,
+    100% {
+        transform: rotateY(180deg) scale(1);
+    }
+
+    50% {
+        transform: rotateY(180deg) scale(1.1);
+    }
+}
+
+@media (max-width: 500px) {
+    .game-board {
+        gap: 0.5rem;
+    }
+
+    .card-face {
+        font-size: 2rem;
+    }
+}

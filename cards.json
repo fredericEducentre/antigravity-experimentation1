@@ -1,0 +1,17 @@
+{
+  "theme": {
+    "background": "linear-gradient(135deg, #1a1c2c 0%, #4a192c 100%)",
+    "accent": "#ff6b6b"
+  },
+  "cardBackUrl": "card-back.png",
+  "cards": [
+    "fa-ghost",
+    "fa-dragon",
+    "fa-hat-wizard",
+    "fa-dungeon",
+    "fa-scroll",
+    "fa-ring",
+    "fa-crow",
+    "fa-gem"
+  ]
+}
